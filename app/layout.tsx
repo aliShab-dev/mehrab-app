@@ -4,6 +4,7 @@ import MUIThemeProvider from "./MUIThemeProvider";
 import ClientLayoutWrapper from "@/component/layoutWrapper/ClientLayoutWrapper";
 
 export const metadata = {
+  metadataBase: new URL("https://mehrabfamily.ir"),
   title: "استودیو محراب | رسانه و تولید هنری با رسالت و دغدغه",
   description:
     "امروز آثار هنری و رسانه‌ای زبان مشترک مردم جهان‌اند. ما در محراب با گردهم‌آوردن تیمی جوان و متخصص، به دنبال خلق آثار باکیفیت هنری و رسانه‌ای هستیم تا بتوانیم اندیشه‌ها و دغدغه‌های خود را با زبان هنر بیان کنیم.",

@@ -5,6 +5,7 @@ import getCategories from "@/component/adminPage/service/getCat";
 import ProductsClient from "./components/PruductsClient";
 import { transformCategories } from "@/util/numberHandler";
 import { Categories } from "@/types/categories";
+import { Suspense } from "react";
 
 export async function generateMetadata() {
   const categories = await getCategories();
@@ -45,7 +46,9 @@ export default async function ProductsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productsJsonLd) }}
       />
       <PageHeader Icon={BusinessCenterRoundedIcon} title="تولیدات ما" />
-      <ProductsClient categories={transformedData} />
+      <Suspense fallback={<div>Loading...</div>}>
+        <ProductsClient categories={transformedData} />/
+      </Suspense>
     </Stack>
   );
 }

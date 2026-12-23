@@ -30,6 +30,7 @@ export const createNewAdmin = async ({
   name,
 }) => {
   try {
+    console.log(permissions)
     const response = await fetch(`${BASE_URL}/User_Service/`, {
       method: "POST",
       headers: getTokenHeaders(),

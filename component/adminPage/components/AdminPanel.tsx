@@ -11,6 +11,7 @@ import Report from "./tabs/Report";
 import Customers from "./tabs/Customers";
 import StaffMembers from "./tabs/StaffMembers";
 import SocialMedia from "./tabs/SocialMedia";
+import AIVideos from "./tabs/AIVideos";
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -23,6 +24,7 @@ export type PermissionType = {
   can_add_graphic_design: boolean;
   can_add_movie_and_document: boolean;
   can_add_audio: boolean;
+  can_add_ai_videos: boolean;
 };
 
 const allTabs = [
@@ -31,10 +33,11 @@ const allTabs = [
   { id: 2, label: "فیلم و مستند" },
   { id: 3, label: "صوت و نریشن" },
   { id: 4, label: "گرافیک دیزاین" },
-  { id: 5, label: "همراهان" },
-  { id: 6, label: "اعضا" },
-  { id: 7, label: "شبکه اجتماعی" },
-  { id: 8, label: "سفارشات" },
+  { id: 5, label: "هوش مصنوعی" },
+  { id: 6, label: "همراهان" },
+  { id: 7, label: "اعضا" },
+  { id: 8, label: "شبکه اجتماعی" },
+  { id: 9, label: "سفارشات" },
 ];
 
 function CustomTabPanel(props: TabPanelProps) {
@@ -56,12 +59,30 @@ function CustomTabPanel(props: TabPanelProps) {
 const AdminPanel = () => {
   const [value, setValue] = useState<number>(0);
 
-  const storedPermission = JSON.parse(
-    localStorage.getItem("permissions") || "[]",
-  );
+  const [storedPermission, setStoredPermission] = useState<PermissionType>({
+    can_add_motion_graphic: false,
+    can_add_graphic_design: false,
+    can_add_movie_and_document: false,
+    can_add_audio: false,
+    can_add_ai_videos: false,
+  });
 
-  const userRole = localStorage.getItem("role") || "admin";
-  const adminName = localStorage.getItem("name") || "ادمین";
+  const [userRole, setUserRole] = useState("admin");
+  const [adminName, setAdminName] = useState("ادمین");
+
+  useEffect(() => {
+    try {
+      const permissions = JSON.parse(
+        localStorage.getItem("permissions") || "{}",
+      );
+
+      setStoredPermission(permissions);
+      setUserRole(localStorage.getItem("role") || "admin");
+      setAdminName(localStorage.getItem("name") || "ادمین");
+    } catch (error) {
+      console.error("Failed to load admin information:", error);
+    }
+  }, []);
 
   const mapPermissionsToNumbers = (permissions: PermissionType): number[] => {
     const result: number[] = [];
@@ -70,6 +91,7 @@ const AdminPanel = () => {
     if (permissions.can_add_movie_and_document) result.push(2);
     if (permissions.can_add_audio) result.push(3);
     if (permissions.can_add_graphic_design) result.push(4);
+    if (permissions.can_add_ai_videos) result.push(5);
 
     return result;
   };
@@ -77,7 +99,7 @@ const AdminPanel = () => {
   const getVisibleTabs = (role: string, permissions: PermissionType) => {
     if (role === "Administrator") return allTabs;
 
-    const hiddenForAdmin = [0, 5, 6, 7, 8];
+    const hiddenForAdmin = [0, 6, 7, 8];
 
     const allowedPermissions = mapPermissionsToNumbers(permissions);
 
@@ -94,8 +116,10 @@ const AdminPanel = () => {
   };
 
   useEffect(() => {
-    setValue(visibleTabs[0].id);
-  }, []);
+    if (visibleTabs.length > 0) {
+      setValue(visibleTabs[0].id);
+    }
+  }, [userRole, storedPermission]);
 
   return (
     <Stack width={"100vw"} height={"100vh"} overflow={"hidden"}>
@@ -150,16 +174,19 @@ const AdminPanel = () => {
           <Graphic />
         </CustomTabPanel>
         <CustomTabPanel value={value} index={5}>
-          <Customers />
+          <AIVideos />
         </CustomTabPanel>
         <CustomTabPanel value={value} index={6}>
-          <StaffMembers />
+          <Customers />
         </CustomTabPanel>
         <CustomTabPanel value={value} index={7}>
+          <StaffMembers />
+        </CustomTabPanel>
+        <CustomTabPanel value={value} index={8}>
           <SocialMedia />
         </CustomTabPanel>
 
-        <CustomTabPanel value={value} index={8}>
+        <CustomTabPanel value={value} index={9}>
           <Report />
         </CustomTabPanel>
       </Stack>

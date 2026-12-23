@@ -40,6 +40,7 @@ export default function LoginPanel({ setIsValid }: Props) {
     setLoading(true);
     try {
       const res = await postAdminLogin({ userName, password });
+      console.log(res);
       if (res?.token) {
         localStorage.setItem("token", res.token);
         localStorage.setItem("permissions", JSON.stringify(res.permissions));
@@ -68,7 +69,7 @@ export default function LoginPanel({ setIsValid }: Props) {
       sx={{
         background: `linear-gradient(180deg, ${alpha(
           theme.palette.primary.main,
-          0.08
+          0.08,
         )}, ${alpha(theme.palette.secondary.main, 0.08)})`,
       }}
     >

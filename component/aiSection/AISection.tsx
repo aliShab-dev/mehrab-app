@@ -1,6 +1,6 @@
 "use client";
 
-import { alpha, Button, IconButton, Stack, Typography } from "@mui/material";
+import { alpha, Button, Stack, Typography } from "@mui/material";
 import SectionHeader from "../sectionHeader/SectionHeader";
 import { useEffect, useState } from "react";
 import { Product } from "@/types/products";
@@ -16,7 +16,7 @@ interface AISectionProps {
 const AISection: React.FC<AISectionProps> = ({ categories }) => {
   const [listOfVideo, setListOfVideo] = useState<Product[]>([]);
   const [subCategories, setSubCategories] = useState(
-    categories.find((cat) => cat.categoryId === 2)?.subCatList || [],
+    categories.find((cat) => cat.categoryId === 5)?.subCatList || [],
   );
 
   const [selectedCategory, setSeletedCategory] = useState<number | null>(

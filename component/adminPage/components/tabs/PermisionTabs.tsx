@@ -26,6 +26,7 @@ export type PermissionType = {
   can_add_graphic_design: boolean;
   can_add_movie_and_document: boolean;
   can_add_audio: boolean;
+  can_add_ai_videos: boolean;
 };
 
 type adminType = {
@@ -42,6 +43,7 @@ const permissionsList = [
   "گرافیک دیزاین",
   "فیلم و مستند",
   "صوت و نریشن",
+  "هوش مصنوعی",
 ];
 
 const PermissionTabs = () => {
@@ -61,6 +63,7 @@ const PermissionTabs = () => {
     can_add_graphic_design: adminPermission.includes(2),
     can_add_movie_and_document: adminPermission.includes(3),
     can_add_audio: adminPermission.includes(4),
+    can_add_ai_videos: adminPermission.includes(5),
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -85,7 +88,7 @@ const PermissionTabs = () => {
     setAdminPermission((prevSelected) =>
       prevSelected.includes(permissionId)
         ? prevSelected.filter((id) => id !== permissionId)
-        : [...prevSelected, permissionId]
+        : [...prevSelected, permissionId],
     );
   };
 
@@ -95,6 +98,7 @@ const PermissionTabs = () => {
     if (permissions.can_add_graphic_design) result.push(2);
     if (permissions.can_add_movie_and_document) result.push(3);
     if (permissions.can_add_audio) result.push(4);
+    if (permissions.can_add_ai_videos) result.push(5);
     return result;
   };
 
@@ -381,7 +385,7 @@ const PermissionTabs = () => {
                   {adminPermission.length > 0
                     ? permissionsList
                         .filter((_, index) =>
-                          adminPermission.includes(index + 1)
+                          adminPermission.includes(index + 1),
                         )
                         .join(", ")
                     : "سطوح دسترسی"}
@@ -402,7 +406,7 @@ const PermissionTabs = () => {
                     >
                       <Checkbox
                         checked={adminPermission.includes(
-                          permissionsList.indexOf(permission) + 1
+                          permissionsList.indexOf(permission) + 1,
                         )}
                       />
                       <ListItemText primary={permission} />

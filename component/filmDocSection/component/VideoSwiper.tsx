@@ -118,7 +118,7 @@ const MySwiperStyles = () => {
         }
 
         .mySwiper .swiper-pagination-bullet-active {
-          background-color: ${theme.palette.primary.main};
+          background-color: #cfffeb;
           opacity: 1;
         }
       `}

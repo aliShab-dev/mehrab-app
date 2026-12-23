@@ -8,12 +8,16 @@ import Pagination from "@/component/products/Pagination";
 import { getProductsByCatId } from "@/component/adminPage/service/postProduct";
 import { Categories, Category, SubCategory } from "@/types/categories";
 import { Product } from "@/types/products";
+import { useSearchParams } from "next/navigation";
 
 interface ProductsClientProps {
   categories: Categories;
 }
 
 const ProductsClient: React.FC<ProductsClientProps> = ({ categories }) => {
+  const searchParams = useSearchParams();
+  const source = searchParams.get("redirectFrom");
+
   const [loading, setLoading] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
@@ -40,7 +44,7 @@ const ProductsClient: React.FC<ProductsClientProps> = ({ categories }) => {
 
   useEffect(() => {
     if (categories && categories.length > 0) {
-      setSelectedCategory(categories[0]);
+      setSelectedCategory(source === "AIPage" ? categories[4] : categories[0]);
     } else {
       setSelectedCategory(null);
     }

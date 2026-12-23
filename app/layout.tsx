@@ -1,4 +1,3 @@
-// app/layout.tsx
 import "./globals.css";
 import { ThemeProvider } from "./ThemeContext";
 import MUIThemeProvider from "./MUIThemeProvider";

@@ -1,4 +1,4 @@
-  import getCategories from "@/component/adminPage/service/getCat";
+import getCategories from "@/component/adminPage/service/getCat";
 import AudioSection from "@/component/audioSection/AudioSection";
 import FilmDocSection from "@/component/filmDocSection/FIlmDocSection";
 import { Suspense } from "react";
@@ -7,6 +7,7 @@ import { transformCategories } from "@/util/numberHandler";
 import MainBanner from "@/component/mainBanner/MainBanner";
 import Comunity from "@/component/comunity/Cumunity";
 import GraphicDesignSection from "@/component/graphicDesignSection/GraphicDesignSection";
+import AISection from "@/component/aiSection/AISection";
 
 export async function generateMetadata() {
   const categories = await getCategories();
@@ -76,6 +77,10 @@ export default async function Home() {
           <Suspense fallback={<div>درحال بارگذاری...</div>}>
             <GraphicDesignSection categories={transformedData} />
           </Suspense>
+        </section>
+
+        <section>
+          <AISection categories={transformedData} />
         </section>
 
         <section>

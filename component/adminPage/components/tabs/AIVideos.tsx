@@ -44,14 +44,6 @@ const productsWithCat = [
   { id: 5, name: "تیزر گزارشی", products: [] },
 ];
 
-const subCat = [
-  "ویدیو کامنت ضبطی",
-  "مستند کوتاه",
-  "ویدیو کامنت آرشیوی",
-  "مصاحبه",
-  "تیزر گزارشی",
-];
-
 const levels = ["سطح 1", "سطح 2", "سطح 3"];
 
 const AIVideos = () => {

@@ -58,15 +58,6 @@ type Subcategory = {
   is_active: boolean;
 };
 
-const subCat = [
-  "هویت بصری",
-  "لوگو",
-  "اینفوگرافیک",
-  "پوستر",
-  "تایپوگرافی",
-  "جلد کتاب",
-];
-
 const levels = ["سطح 1", "سطح 2", "سطح 3"];
 
 const productsWithCat = [
@@ -81,13 +72,13 @@ const productsWithCat = [
 const Graphic = () => {
   const [newResponse, setNewResponse] = useState<boolean>(false);
   const [subcategories, setSubCategoies] = useState<Subcategory[]>([]);
-  const [age, setAge] = useState(subCat[0]);
+  const [age, setAge] = useState("");
+  const [cat, setCat] = useState("");
   const [isEditing, setIsEditing] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
   const [description, setDescription] = useState("");
-  const [cat, setCat] = useState(subCat[0]);
   const [level, setLevel] = useState("سطح 1");
   const [isAddStaff, setIsAddStaff] = useState(false);
   const [staffName, setStaffName] = useState("");
@@ -171,75 +162,75 @@ const Graphic = () => {
   };
 
   const submitProduct = () => {
-    setNewResponse(false);
-    if (typeof isEditing === "number") {
-      updateProduct({
-        id: isEditing,
-        name,
-        description,
-        files:
-          Array.isArray(productImage) &&
-          productImage.map((file, index) => ({
-            file,
-            title: `فایل ${index + 1}`,
-          })),
-        // staff: staffArray,
-        category: subcategories[0].category_id,
-        duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
-        episode: episod,
-        company: company,
-        sub_category: subcategories.find((subCat) => subCat.name == age)?.id,
-        file: productImage,
-        poster,
-        level: parseInt(level.replace(/[^\d]/g, ""), 10),
-      })
-        .then((res) => {
-          resetInputs();
-          setOpen(false);
-          setNewResponse(true);
-        })
-        .catch((err) => {
-          setOpen(false);
-          console.log(err);
-        });
-    } else {
-      createProduct({
-        name,
-        file: null,
-        description,
-        // staff: staffArray,
-        category: subcategories[0].category_id,
-        duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
-        episode: episod,
-        company: company,
-        sub_category: subcategories.find((subCat) => subCat.name == age)?.id,
-        files:
-          Array.isArray(productImage) &&
-          productImage.map((file, index) => ({
-            file,
-            title: `فایل ${index + 1}`,
-          })),
-        poster,
-        level: parseInt(level.replace(/[^\d]/g, ""), 10),
-      })
-        .then((res) => {
-          resetInputs();
-          setOpen(false);
-          setNewResponse(true);
-        })
-        .catch((err) => {
-          setOpen(false);
-          console.log(err);
-        });
+    const selectedSubcategory = subcategories.find((item) => item.name === age);
+
+    if (!selectedSubcategory) {
+      console.error("Invalid subcategory:", {
+        selectedName: age,
+        availableSubcategories: subcategories,
+      });
+      return;
     }
+
+    const productData = {
+      name,
+      description,
+      files: Array.isArray(productImage)
+        ? productImage.map((file, index) => ({
+            file,
+            title: `فایل ${index + 1}`,
+          }))
+        : [],
+      category: selectedSubcategory.category_id,
+      sub_category: selectedSubcategory.id,
+      duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
+      episode: episod,
+      company,
+      file: productImage,
+      poster,
+      level: parseInt(level.replace(/[^\d]/g, ""), 10),
+    };
+
+    setNewResponse(false);
+
+    const request =
+      typeof isEditing === "number"
+        ? updateProduct({
+            id: isEditing,
+            ...productData,
+          })
+        : createProduct({
+            ...productData,
+            file: typeof isEditing === "number" ? productImage : null,
+          });
+
+    request
+      .then(() => {
+        resetInputs();
+        setOpen(false);
+        setNewResponse(true);
+      })
+      .catch((err) => {
+        setOpen(false);
+        console.error("Product submission failed:", err);
+      });
   };
 
   useEffect(() => {
     getCategories()
       .then((res: Subcategory[]) => {
-        setSubCategoies(res.filter((subCat) => subCat.category_id === 4));
+        const graphicSubcategories = res.filter(
+          (item) => item.category_id === 4 && item.is_active,
+        );
+
+        setSubCategoies(graphicSubcategories);
+
+        if (graphicSubcategories.length > 0) {
+          setAge(graphicSubcategories[0].name);
+          setCat(graphicSubcategories[0].name);
+        }
       })
-      .catch((err: Error) => console.log(err));
+      .catch((err: Error) => console.error(err));
   }, []);
 
   useEffect(() => {
@@ -253,6 +244,8 @@ const Graphic = () => {
         .catch((err) => console.log(err));
     }
   }, [age, subcategories, newResponse]);
+
+  console.log(subcategories);
 
   return (
     <Stack width={"100%"} boxShadow={3} borderRadius={4} p={1} gap={1}>
@@ -317,7 +310,7 @@ const Graphic = () => {
           handleChangeLevel={handleChangeLevel}
           levels={levels}
           handleChangeCat={handleChangeCat}
-          subCat={subCat}
+          subCat={subcategories.map((item) => item.name)}
           isAddStaff={isAddStaff}
           staffImage={staffImage}
           setStaffImage={setStaffImage}
@@ -376,9 +369,9 @@ const Graphic = () => {
                     },
                   }}
                 >
-                  {subCat.map((cat) => (
-                    <MenuItem key={cat} value={cat}>
-                      {cat}
+                  {subcategories.map((item) => (
+                    <MenuItem key={item.id} value={item.name}>
+                      {item.name}
                     </MenuItem>
                   ))}
                 </Select>

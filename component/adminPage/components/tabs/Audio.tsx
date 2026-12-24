@@ -36,25 +36,18 @@ type Subcategory = {
   is_active: boolean;
 };
 
-const productsWithCat = [
-  { id: 1, name: "نریشن", products: [] },
-  { id: 2, name: "صوت", products: [] },
-];
-
-const subCat = ["نریشن", "صوت"];
-
 const levels = ["سطح 1", "سطح 2", "سطح 3"];
 
 const Audio = () => {
   const [newResponse, setNewResponse] = useState<boolean>(false);
   const [subcategories, setSubCategoies] = useState<Subcategory[]>([]);
-  const [age, setAge] = useState(subCat[0]);
+  const [age, setAge] = useState("");
+  const [cat, setCat] = useState("");
   const [isEditing, setIsEditing] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
   const [description, setDescription] = useState("");
-  const [cat, setCat] = useState(subCat[0]);
   const [level, setLevel] = useState("سطح 1");
   const [isAddStaff, setIsAddStaff] = useState(false);
   const [staffName, setStaffName] = useState("");
@@ -67,9 +60,7 @@ const Audio = () => {
     { name: string; role: string; image: File | null }[]
   >([]);
 
-  const [products, setProducts] = useState<Product[]>(
-    productsWithCat.find((cat) => cat.name === age)?.products || [],
-  );
+  const [products, setProducts] = useState<Product[]>([]);
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const [openTimer, setOpenTimer] = useState(false);
@@ -138,69 +129,71 @@ const Audio = () => {
   };
 
   const submitProduct = () => {
-    setNewResponse(false);
-    if (typeof isEditing === "number") {
-      updateProduct({
-        id: isEditing,
-        name,
-        description,
-        files: null,
-        // staff: staffArray,
-        category: subcategories[0].category_id,
-        duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
-        episode: episod,
-        company: company,
-        sub_category: subcategories.find((subCat) => subCat.name == age)?.id,
-        file: productImage,
-        poster,
-        level: parseInt(level.replace(/[^\d]/g, ""), 10),
-      })
-        .then((res) => {
-          resetInputs();
-          setOpen(false);
-          setNewResponse(true);
-        })
-        .catch((err) => {
-          setOpen(false);
-          console.log(err);
-        });
-    } else {
-      createProduct({
-        name,
-        description,
-        files: null,
-        // staff: staffArray,
-        category: subcategories[0].category_id,
-        duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
-        episode: episod,
-        company: company,
-        sub_category: subcategories.find((subCat) => subCat.name == age)?.id,
-        file: productImage,
-        poster,
-        level: parseInt(level.replace(/[^\d]/g, ""), 10),
-      })
-        .then((res) => {
-          resetInputs();
-          setOpen(false);
-          setNewResponse(true);
-        })
-        .catch((err) => {
-          setOpen(false);
-          console.log(err);
-        });
+    const selectedSubcategory = subcategories.find((item) => item.name === age);
+
+    if (!selectedSubcategory) {
+      console.error("Invalid Audio subcategory:", {
+        selectedName: age,
+        availableSubcategories: subcategories,
+      });
+      return;
     }
+
+    setNewResponse(false);
+
+    const productData = {
+      name,
+      description,
+      files: null,
+      category: selectedSubcategory.category_id,
+      sub_category: selectedSubcategory.id,
+      duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
+      episode: episod,
+      company,
+      file: productImage,
+      poster,
+      level: parseInt(level.replace(/[^\d]/g, ""), 10),
+    };
+
+    const request =
+      typeof isEditing === "number"
+        ? updateProduct({
+            id: isEditing,
+            ...productData,
+          })
+        : createProduct(productData);
+
+    request
+      .then(() => {
+        resetInputs();
+        setOpen(false);
+        setNewResponse(true);
+      })
+      .catch((err) => {
+        setOpen(false);
+        console.error("Audio product submission failed:", err);
+      });
   };
 
   useEffect(() => {
     getCategories()
       .then((res: Subcategory[]) => {
-        setSubCategoies(res.filter((subCat) => subCat.category_id === 3));
-      })
-      .catch((err: Error) => {
-        console.error(err.message);
-      });
-  }, []);
+        const audioSubcategories = res.filter(
+          (item) => item.category_id === 3 && item.is_active,
+        );
 
+        setSubCategoies(audioSubcategories);
+
+        if (audioSubcategories.length > 0) {
+          setAge(audioSubcategories[0].name);
+          setCat(audioSubcategories[0].name);
+        } else {
+          setAge("");
+          setCat("");
+        }
+      })
+      .catch((err: Error) => console.error(err));
+  }, []);
   useEffect(() => {
     const subCatId = subcategories.find((subCat) => subCat.name === age)?.id;
 
@@ -278,7 +271,7 @@ const Audio = () => {
           handleChangeLevel={handleChangeLevel}
           levels={levels}
           handleChangeCat={handleChangeCat}
-          subCat={subCat}
+          subCat={subcategories.map((item) => item.name)}
           isAddStaff={isAddStaff}
           staffImage={staffImage}
           setStaffImage={setStaffImage}
@@ -337,9 +330,9 @@ const Audio = () => {
                     },
                   }}
                 >
-                  {subCat.map((cat) => (
-                    <MenuItem key={cat} value={cat}>
-                      {cat}
+                  {subcategories.map((item) => (
+                    <MenuItem key={item.id} value={item.name}>
+                      {item.name}
                     </MenuItem>
                   ))}
                 </Select>

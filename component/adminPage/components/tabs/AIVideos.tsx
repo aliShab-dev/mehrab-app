@@ -36,14 +36,6 @@ type Subcategory = {
   is_active: boolean;
 };
 
-const productsWithCat = [
-  { id: 1, name: "ویدیو کامنت ضبطی", products: [] },
-  { id: 2, name: "مستند کوتاه", products: [] },
-  { id: 3, name: "ویدیو کامنت آرشیوی", products: [] },
-  { id: 4, name: "مصاحبه", products: [] },
-  { id: 5, name: "تیزر گزارشی", products: [] },
-];
-
 const levels = ["سطح 1", "سطح 2", "سطح 3"];
 
 const AIVideos = () => {
@@ -68,9 +60,7 @@ const AIVideos = () => {
     { name: string; role: string; image: File | null }[]
   >([]);
 
-  const [products, setProducts] = useState<Product[]>(
-    productsWithCat.find((cat) => cat.name === age)?.products || [],
-  );
+  const [products, setProducts] = useState<Product[]>([]);
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const [openTimer, setOpenTimer] = useState(false);

@@ -75,42 +75,18 @@ type Subcategory = {
   is_active: boolean;
 };
 
-const productsWithCat = [
-  { id: 1, name: "کلاژ موشن", products: [] },
-  { id: 2, name: "کمیک موشن", products: [] },
-  { id: 3, name: "هندموشن", products: [] },
-  { id: 4, name: "فلت موشن", products: [] },
-  { id: 5, name: "تکست موشن", products: [] },
-  { id: 6, name: "مستند موشن", products: [] },
-  { id: 7, name: "لوگوموشن", products: [] },
-  { id: 8, name: "پوستر موشن", products: [] },
-  // { id: 9, name: "استوری موشن", products: [] },
-];
-
-const subCat = [
-  "کلاژ موشن",
-  "کمیک موشن",
-  "هندموشن",
-  "فلت موشن",
-  "تکست موشن",
-  "مستند موشن",
-  "لوگوموشن",
-  "پوستر موشن",
-  // " استوری موشن",
-];
-
 const levels = ["سطح 1", "سطح 2", "سطح 3"];
 
 const MotionGraphy = () => {
   const [newResponse, setNewResponse] = useState<boolean>(false);
   const [subcategories, setSubCategoies] = useState<Subcategory[]>([]);
-  const [age, setAge] = useState(subCat[0]);
+  const [age, setAge] = useState("");
   const [isEditing, setIsEditing] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
   const [description, setDescription] = useState("");
-  const [cat, setCat] = useState(subCat[0]);
+  const [cat, setCat] = useState("");
   const [level, setLevel] = useState("سطح 1");
   const [isAddStaff, setIsAddStaff] = useState(false);
   const [staffName, setStaffName] = useState("");
@@ -123,9 +99,7 @@ const MotionGraphy = () => {
     { name: string; role: string; image: File | null }[]
   >([]);
 
-  const [products, setProducts] = useState<Product[]>(
-    productsWithCat.find((cat) => cat.name === age)?.products || [],
-  );
+  const [products, setProducts] = useState<Product[]>([]);
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const [openTimer, setOpenTimer] = useState(false);
@@ -194,64 +168,74 @@ const MotionGraphy = () => {
   };
 
   const submitProduct = () => {
-    setNewResponse(false);
-    if (typeof isEditing === "number") {
-      console.log("sending ....");
-      updateProduct({
-        id: isEditing,
-        name,
-        description,
-        // staff: staffArray,
-        files: null,
-        category: subcategories[0].category_id,
-        duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
-        episode: episod,
-        company: company,
-        sub_category: subcategories.find((subCat) => subCat.name == age)?.id,
-        file: productImage,
-        poster,
-        level: parseInt(level.replace(/[^\d]/g, ""), 10),
-      })
-        .then((res) => {
-          resetInputs();
-          setOpen(false);
+    const selectedSubcategory = subcategories.find((item) => item.name === age);
 
-          setNewResponse(true);
-        })
-        .catch((err) => console.log(err));
-    } else {
-      createProduct({
-        name,
-        files: null,
-        description,
-        // staff: staffArray,
-        category: subcategories[0].category_id,
-        duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
-        episode: episod,
-        company: company,
-        sub_category: subcategories.find((subCat) => subCat.name == age)?.id,
-        file: productImage,
-        poster,
-        level: parseInt(level.replace(/[^\d]/g, ""), 10),
-      })
-        .then((res) => {
-          resetInputs();
-          setOpen(false);
-          setNewResponse(true);
-        })
-        .catch((err) => {
-          setOpen(false);
-          console.log(err);
-        });
+    if (!selectedSubcategory) {
+      console.error("Invalid Motion Graphy subcategory:", {
+        selectedName: age,
+        availableSubcategories: subcategories,
+      });
+      return;
     }
+
+    setNewResponse(false);
+
+    const productData = {
+      name,
+      description,
+      staff: staffArray,
+      category: selectedSubcategory.category_id,
+      sub_category: selectedSubcategory.id,
+      duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
+      episode: episod,
+      company,
+      file: productImage,
+      poster,
+      level: parseInt(level.replace(/[^\d]/g, ""), 10),
+    };
+
+    const request =
+      typeof isEditing === "number"
+        ? updateProduct({
+            id: isEditing,
+            ...productData,
+            files: null,
+          })
+        : createProduct({
+            ...productData,
+            files: null,
+          });
+
+    request
+      .then(() => {
+        resetInputs();
+        setOpen(false);
+        setNewResponse(true);
+      })
+      .catch((err) => {
+        setOpen(false);
+        console.error("Motion Graphy product submission failed:", err);
+      });
   };
 
   useEffect(() => {
     getCategories()
       .then((res: Subcategory[]) => {
-        setSubCategoies(res.filter((subCat) => subCat.category_id === 1));
+        const motionSubcategories = res.filter(
+          (item) => item.category_id === 1 && item.is_active,
+        );
+
+        setSubCategoies(motionSubcategories);
+
+        if (motionSubcategories.length > 0) {
+          setAge(motionSubcategories[0].name);
+          setCat(motionSubcategories[0].name);
+        } else {
+          setAge("");
+          setCat("");
+        }
       })
-      .catch((err: Error) => console.log(err));
+      .catch((err: Error) => console.error(err));
   }, []);
 
   useEffect(() => {
@@ -332,7 +316,7 @@ const MotionGraphy = () => {
           handleChangeLevel={handleChangeLevel}
           levels={levels}
           handleChangeCat={handleChangeCat}
-          subCat={subCat}
+          subCat={subcategories.map((item) => item.name)}
           isAddStaff={isAddStaff}
           staffImage={staffImage}
           setStaffImage={setStaffImage}
@@ -391,9 +375,9 @@ const MotionGraphy = () => {
                     },
                   }}
                 >
-                  {subCat.map((cat) => (
-                    <MenuItem key={cat} value={cat}>
-                      {cat}
+                  {subcategories.map((item) => (
+                    <MenuItem key={item.id} value={item.name}>
+                      {item.name}
                     </MenuItem>
                   ))}
                 </Select>

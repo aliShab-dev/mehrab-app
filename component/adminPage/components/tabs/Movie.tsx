@@ -36,34 +36,18 @@ type Subcategory = {
   is_active: boolean;
 };
 
-const productsWithCat = [
-  { id: 1, name: "ویدیو کامنت ضبطی", products: [] },
-  { id: 2, name: "مستند کوتاه", products: [] },
-  { id: 3, name: "ویدیو کامنت آرشیوی", products: [] },
-  { id: 4, name: "مصاحبه", products: [] },
-  { id: 5, name: "تیزر گزارشی", products: [] },
-];
-
-const subCat = [
-  "ویدیو کامنت ضبطی",
-  "مستند کوتاه",
-  "ویدیو کامنت آرشیوی",
-  "مصاحبه",
-  "تیزر گزارشی",
-];
-
 const levels = ["سطح 1", "سطح 2", "سطح 3"];
 
 const Movie = () => {
   const [newResponse, setNewResponse] = useState<boolean>(false);
   const [subcategories, setSubCategoies] = useState<Subcategory[]>([]);
-  const [age, setAge] = useState(subCat[0]);
+  const [age, setAge] = useState("");
+  const [cat, setCat] = useState("");
   const [isEditing, setIsEditing] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
   const [description, setDescription] = useState("");
-  const [cat, setCat] = useState(subCat[0]);
   const [level, setLevel] = useState("سطح 1");
   const [isAddStaff, setIsAddStaff] = useState(false);
   const [staffName, setStaffName] = useState("");
@@ -76,9 +60,7 @@ const Movie = () => {
     { name: string; role: string; image: File | null }[]
   >([]);
 
-  const [products, setProducts] = useState<Product[]>(
-    productsWithCat.find((cat) => cat.name === age)?.products || [],
-  );
+  const [products, setProducts] = useState<Product[]>([]);
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const [openTimer, setOpenTimer] = useState(false);
@@ -147,65 +129,70 @@ const Movie = () => {
   };
 
   const submitProduct = () => {
-    setNewResponse(false);
-    if (typeof isEditing === "number") {
-      updateProduct({
-        id: isEditing,
-        name,
-        description,
-        // staff: staffArray,
-        files: null,
-        category: subcategories[0].category_id,
-        duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
-        episode: episod,
-        company: company,
-        sub_category: subcategories.find((subCat) => subCat.name == age)?.id,
-        file: productImage,
-        poster,
-        level: parseInt(level.replace(/[^\d]/g, ""), 10),
-      })
-        .then((res) => {
-          resetInputs();
-          setOpen(false);
-          setNewResponse(true);
-        })
-        .catch((err) => {
-          setOpen(false);
-          console.log(err);
-        });
-    } else {
-      createProduct({
-        name,
-        description,
-        // staff: staffArray,
-        files: null,
-        category: subcategories[0].category_id,
-        duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
-        episode: episod,
-        company: company,
-        sub_category: subcategories.find((subCat) => subCat.name == age)?.id,
-        file: productImage,
-        poster,
-        level: parseInt(level.replace(/[^\d]/g, ""), 10),
-      })
-        .then((res) => {
-          resetInputs();
-          setOpen(false);
-          setNewResponse(true);
-        })
-        .catch((err) => {
-          setOpen(false);
-          console.log(err);
-        });
+    const selectedSubcategory = subcategories.find((item) => item.name === age);
+
+    if (!selectedSubcategory) {
+      console.error("Invalid Movie subcategory:", {
+        selectedName: age,
+        availableSubcategories: subcategories,
+      });
+      return;
     }
+
+    setNewResponse(false);
+
+    const productData = {
+      name,
+      description,
+      files: null,
+      category: selectedSubcategory.category_id,
+      sub_category: selectedSubcategory.id,
+      duration: selectedTime ? selectedTime.format("HH:mm:ss") : "00:00:00",
+      episode: episod,
+      company,
+      file: productImage,
+      poster,
+      level: parseInt(level.replace(/[^\d]/g, ""), 10),
+    };
+
+    const request =
+      typeof isEditing === "number"
+        ? updateProduct({
+            id: isEditing,
+            ...productData,
+          })
+        : createProduct(productData);
+
+    request
+      .then(() => {
+        resetInputs();
+        setOpen(false);
+        setNewResponse(true);
+      })
+      .catch((err) => {
+        setOpen(false);
+        console.error("Movie product submission failed:", err);
+      });
   };
 
   useEffect(() => {
     getCategories()
       .then((res: Subcategory[]) => {
-        setSubCategoies(res.filter((subCat) => subCat.category_id === 2));
+        const movieSubcategories = res.filter(
+          (item) => item.category_id === 2 && item.is_active,
+        );
+
+        setSubCategoies(movieSubcategories);
+
+        if (movieSubcategories.length > 0) {
+          setAge(movieSubcategories[0].name);
+          setCat(movieSubcategories[0].name);
+        } else {
+          setAge("");
+          setCat("");
+        }
       })
-      .catch((err: Error) => console.log(err));
+      .catch((err: Error) => console.error(err));
   }, []);
 
   useEffect(() => {
@@ -283,7 +270,7 @@ const Movie = () => {
           handleChangeLevel={handleChangeLevel}
           levels={levels}
           handleChangeCat={handleChangeCat}
-          subCat={subCat}
+          subCat={subcategories.map((item) => item.name)}
           isAddStaff={isAddStaff}
           staffImage={staffImage}
           setStaffImage={setStaffImage}
@@ -342,9 +329,9 @@ const Movie = () => {
                     },
                   }}
                 >
-                  {subCat.map((cat) => (
-                    <MenuItem key={cat} value={cat}>
-                      {cat}
+                  {subcategories.map((item) => (
+                    <MenuItem key={item.id} value={item.name}>
+                      {item.name}
                     </MenuItem>
                   ))}
                 </Select>

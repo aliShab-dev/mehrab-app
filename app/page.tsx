@@ -9,6 +9,8 @@ import Comunity from "@/component/comunity/Cumunity";
 import GraphicDesignSection from "@/component/graphicDesignSection/GraphicDesignSection";
 import AISection from "@/component/aiSection/AISection";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata() {
   const categories = await getCategories();
   const transformedCategories = categories.map((cat) => cat.name);
@@ -46,7 +48,7 @@ export default async function Home() {
   const transformedData = transformCategories(categories);
 
   console.log("SSR TRANSFORMED:", transformedData);
-  
+
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",

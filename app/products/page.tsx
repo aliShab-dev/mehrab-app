@@ -25,6 +25,15 @@ export default async function ProductsPage() {
   const categories = await getCategories();
   const transformedData: Categories = transformCategories(categories);
 
+  console.log("SSR RAW SUBCATEGORIES:", categories.length);
+
+  console.log(
+    "SSR AI SUBCATEGORY:",
+    categories.find((sub) => sub.category_id === 5),
+  );
+
+  console.log("SSR TRANSFORMED:", transformedData);
+
   const productsJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",

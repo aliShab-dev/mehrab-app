@@ -35,8 +35,18 @@ export async function generateMetadata() {
 
 export default async function Home() {
   const categories = await getCategories();
+
+  console.log("SSR RAW SUBCATEGORIES:", categories.length);
+
+  console.log(
+    "SSR AI SUBCATEGORY:",
+    categories.find((sub) => sub.category_id === 5),
+  );
+
   const transformedData = transformCategories(categories);
 
+  console.log("SSR TRANSFORMED:", transformedData);
+  
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",

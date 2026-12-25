@@ -404,7 +404,9 @@ const Graphic = () => {
               <Stack key={`${product.name}-${index}`} width={200} gap={1}>
                 <Avatar
                   src={
-                    product?.files?.[0]?.file ? `${product.files[0].file}` : ""
+                    product?.files?.[0]?.file
+                      ? `${product?.files?.[0]?.file}`
+                      : ""
                   }
                   alt="poster"
                   variant="rounded"

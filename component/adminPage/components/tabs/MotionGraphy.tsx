@@ -444,7 +444,7 @@ const MotionGraphy = () => {
                           : null,
                       );
                       setEpisod(product.episode ?? null);
-                      setProductImage(product.files[0].file);
+                      setProductImage(product?.files?.[0]?.file);
                       setName(product.name ?? "");
                       setDescription(product.description ?? "");
                       setLevel(`سطح ${product.level}`);

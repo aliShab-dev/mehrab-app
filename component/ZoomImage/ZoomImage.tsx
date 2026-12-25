@@ -157,7 +157,7 @@ const VideoPlayer = ({ product }: { product: FetchedProduct }) => {
   return (
     <>
       <ReactPlayer
-        url={`${product.files[0].file}`}
+        url={`${product.files?.[0]?.file}`}
         light={`${product.poster}`}
         controls
         playing

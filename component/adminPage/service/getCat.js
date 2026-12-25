@@ -4,13 +4,14 @@ const getCategories = async () => {
   try {
     const response = await fetch(`${BASE_URL}/api/subcategories/`, {
       method: "GET",
-      // cache: "no-store", // ← This is the most important
     });
 
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(`Server error: ${response.status} - ${errorText}`);
     }
+
+    const data = await response.json();
 
     console.log("CATEGORY FETCH URL:", response.url);
     console.log("CATEGORY FETCH STATUS:", response.status);
@@ -30,7 +31,6 @@ const getCategories = async () => {
         : data,
     );
 
-    const data = await response.json();
     return Array.isArray(data) ? data : [];
   } catch (err) {
     console.error("Fetch error:", err);

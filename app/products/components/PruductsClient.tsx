@@ -79,6 +79,8 @@ const ProductsClient: React.FC<ProductsClientProps> = ({ categories }) => {
       .finally(() => setLoading(false));
   }, [selectedSubCat, selectedLevel, sortOrder]);
 
+  console.log(categories)
+
   return (
     <Stack>
       <Stack mx={"auto"} mt={3}>

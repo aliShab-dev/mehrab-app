@@ -47,7 +47,7 @@ export default async function ProductsPage() {
       />
       <PageHeader Icon={BusinessCenterRoundedIcon} title="تولیدات ما" />
       <Suspense fallback={<div>Loading...</div>}>
-        <ProductsClient categories={transformedData} />/
+        <ProductsClient categories={transformedData} />
       </Suspense>
     </Stack>
   );

@@ -29,108 +29,107 @@ const MySwiperStyles = () => {
   return (
     <Global
       styles={css`
-            /* ========== Plyr Theme Colors ========== */
+        /* ========== Plyr Theme Colors ========== */
 
-            :root {
-            --plyr-color-main: ${theme.palette.primary.main};
-            --plyr-video-control-color: #fff;
-            --plyr-video-control-background-hover: ${theme.palette.primary.main};
-            --plyr-audio-control-background: ${theme.palette.primary.main};
-            --plyr-range-fill-background: ${theme.palette.primary.main};
-            --plyr-video-progress-buffered-background: ${
-              theme.palette.secondary.main
-            }40;
-            --plyr-range-thumb-background: ${theme.palette.primary.main};
-            --plyr-range-track-background: rgba(255, 255, 255, 0.25);
-            }
+        :root {
+          --plyr-color-main: ${theme.palette.primary.main};
+          --plyr-video-control-color: #fff;
+          --plyr-video-control-background-hover: ${theme.palette.primary.main};
+          --plyr-audio-control-background: ${theme.palette.primary.main};
+          --plyr-range-fill-background: ${theme.palette.primary.main};
+          --plyr-video-progress-buffered-background: ${theme.palette.secondary
+            .main}40;
+          --plyr-range-thumb-background: ${theme.palette.primary.main};
+          --plyr-range-track-background: rgba(255, 255, 255, 0.25);
+        }
 
-            .plyr--full-ui input[type="range"] {
-              color: ${theme.palette.primary.main};
-            }
+        .plyr--full-ui input[type="range"] {
+          color: ${theme.palette.primary.main};
+        }
 
-            .plyr__control--overlaid {
-              background: ${theme.palette.primary.main} !important;
-            }
+        .plyr__control--overlaid {
+          background: ${theme.palette.primary.main} !important;
+        }
 
-            .plyr__control--overlaid:hover {
-              background: ${theme.palette.secondary.main} !important;
-            }
+        .plyr__control--overlaid:hover {
+          background: ${theme.palette.secondary.main} !important;
+        }
 
-            .plyr__control.plyr__control--pressed,
-            .plyr__control:hover {
-              background: ${theme.palette.primary.main} !important;
-            }
+        .plyr__control.plyr__control--pressed,
+        .plyr__control:hover {
+          background: ${theme.palette.primary.main} !important;
+        }
 
-            .plyr--video .plyr__control:focus-visible,
-            .plyr--video .plyr__control:hover,
-            .plyr--video .plyr__control[aria-expanded="true"] {
-              background: ${theme.palette.primary.main} !important;
-            }
+        .plyr--video .plyr__control:focus-visible,
+        .plyr--video .plyr__control:hover,
+        .plyr--video .plyr__control[aria-expanded="true"] {
+          background: ${theme.palette.primary.main} !important;
+        }
 
-            /* ========== Swiper Styles ========== */
+        /* ========== Swiper Styles ========== */
 
-            .videoSwiperAI {
-                padding-bottom: 60px !important;
-            }
+        .videoSwiperAI {
+          padding-bottom: 60px !important;
+        }
 
-            @media (min-width: 600px) {
-            .videoSwiperAI  .swiper-slide {
-              transition:
+        @media (min-width: 600px) {
+          .videoSwiperAI .swiper-slide {
+            transition:
               transform 0.4s ease,
               z-index 0.4s ease,
               box-shadow 0.4s ease;
-              transform: scale(0.75);
-              z-index: 1;
-              box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-              border-radius: 28px;
-              overflow: hidden;
-            }
+            transform: scale(0.75);
+            z-index: 1;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            border-radius: 28px;
+            overflow: hidden;
+          }
 
-            .videoSwiperAI  .swiper-slide-active {
-              transform: scale(1.1) translateY(10px);
-              z-index: 3;
-              box-shadow: 0 5px 10px rgba(0, 0, 0, 0.5);
-            }
+          .videoSwiperAI .swiper-slide-active {
+            transform: scale(1.1) translateY(10px);
+            z-index: 3;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.5);
+          }
 
-            .videoSwiperAI  .swiper-slide-prev,
-            .videoSwiperAI  .swiper-slide-next {
-                transform: scale(0.9);
-                z-index: 2;
-              }
-            }
+          .videoSwiperAI .swiper-slide-prev,
+          .videoSwiperAI .swiper-slide-next {
+            transform: scale(0.9);
+            z-index: 2;
+          }
+        }
 
-            @media (max-width: 599px) {
-              .videoSwiperAI  .swiper-slide {
-                border-radius: 16px;
-                overflow: hidden;
-              }
-            }
+        @media (max-width: 599px) {
+          .videoSwiperAI .swiper-slide {
+            border-radius: 16px;
+            overflow: hidden;
+          }
+        }
 
-            .videoSwiperAI .swiper-pagination {
-              bottom: -8px !important;
-            }
+        .videoSwiperAI .swiper-pagination {
+          bottom: -8px !important;
+        }
 
-            .videoSwiperAI  .swiper-pagination-bullet {
-              width: 85px !important;
-              height: 6px !important;
-              margin: 0 6px;
-              background-color: ${theme.palette.secondary.main};
-              opacity: 0.5;
-              border-radius: 2px !important;
-            }
+        .videoSwiperAI .swiper-pagination-bullet {
+          width: 85px !important;
+          height: 6px !important;
+          margin: 0 6px;
+          background-color: ${theme.palette.secondary.main};
+          opacity: 0.5;
+          border-radius: 2px !important;
+        }
 
-            @media (max-width: 899px) {
-              .videoSwiperAI .swiper-pagination-bullet {
-                width: 35px !important;
-                height: 5px !important;
-              }
-            }
+        @media (max-width: 899px) {
+          .videoSwiperAI .swiper-pagination-bullet {
+            width: 35px !important;
+            height: 5px !important;
+          }
+        }
 
-            .videoSwiperAI .swiper-pagination-bullet-active {
-              background-color: #3AEDA2;
-              opacity: 1;
-            }
-        `}
+        .videoSwiperAI .swiper-pagination-bullet-active {
+          background-color: #3aeda2;
+          opacity: 1;
+        }
+      `}
     />
   );
 };
@@ -180,8 +179,6 @@ const VideoSwiperAI = ({ videoList }: { videoList: Product[] | [] }) => {
       }, 0);
     }
   }, [videoList, swiperRef]);
-
-  console.log(videoList[activeIndex]?.name);
 
   return (
     <Stack width="100%" mt={1} position="relative">

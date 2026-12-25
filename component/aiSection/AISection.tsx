@@ -50,6 +50,8 @@ const AISection: React.FC<AISectionProps> = ({ categories }) => {
     return <div>Loading tabs...</div>;
   }
 
+  console.log(categories)
+
   return (
     <Stack width={"100%"} height={"auto"} mt={20} gap={1}>
       <Stack width={{ xs: "90%", md: "80%" }} mx="auto">
